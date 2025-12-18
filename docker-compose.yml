@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  chatbot:
+    build: .
+    ports:
+      - "8501:8501"
+    env_file:
+      - .env
+    volumes:
+      # Mount data files (download these separately - see README.md)
+      - ./styles.csv:/app/styles.csv:ro
+      - ./image_name_maping.csv:/app/image_name_maping.csv:ro
+      - ./image_vector.index:/app/image_vector.index:ro
+      - ./vector.index:/app/vector.index:ro
+      - ./Images:/app/Images:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8501/_stcore/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Alternative: Gradio version
+  chatbot-gradio:
+    build: .
+    ports:
+      - "7860:7860"
+    env_file:
+      - .env
+    volumes:
+      - ./styles.csv:/app/styles.csv:ro
+      - ./image_name_maping.csv:/app/image_name_maping.csv:ro
+      - ./image_vector.index:/app/image_vector.index:ro
+      - ./vector.index:/app/vector.index:ro
+      - ./Images:/app/Images:ro
+    command: ["python", "app.py"]
+    profiles:
+      - gradio
+    restart: unless-stopped
